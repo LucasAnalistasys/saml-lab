@@ -116,7 +116,7 @@ return [
             'edition' => env('ORACLE_EDITION', 'ora$base'),
             'server_version' => env('ORACLE_SERVER_VERSION', '21c'),
             'load_balance' => env('ORACLE_LOAD_BALANCE', 'yes'),
-            'max_name_len' => env('ORA_MAX_NAME_LEN', 30),
+            'max_name_len' => env('ORA_MAX_NAME_LEN', 128),
         ],
 
     ],

@@ -17,6 +17,17 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $connection = 'oracle';
+
+    public function getConnectionName(): ?string
+    {
+        if (app()->runningUnitTests()) {
+            return null;
+        }
+
+        return $this->connection;
+    }
+
     /**
      * Get the attributes that should be cast.
      *

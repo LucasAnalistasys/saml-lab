@@ -114,3 +114,5 @@ Há duas sessões independentes no mesmo host `localhost:8088`. O SimpleSAMLphp 
 `GET /saml/login` gera um `state`, guarda em `saml_state` e redireciona para `/sp-bridge/login.php`. `GET /saml/callback` lê e apaga o código no Redis com `GETDEL`. Responde 403 se o código não existe, expirou, já foi usado, ou se o `state` não é o da sessão. Com o código válido, cria o usuário pelo e-mail (`firstName` e `lastName` formam o nome) e abre a sessão do Laravel. `GET /saml/logout` encerra essa sessão e segue para `/sp-bridge/logout.php`. `GET /saml/me` devolve o usuário autenticado em JSON.
 
 O usuário de demonstração do MockSAML é `laravel` no domínio `lab.local`, portanto `laravel@lab.local`.
+
+`DB_CONNECTION` continua `sqlite`. O model `User` usa a conexão `oracle` (tabela `SAML_LAB.USERS`, `ID` identity). Durante o PHPUnit, `getConnectionName()` volta para a conexão padrão, em memória, para os testes de feature não alcançarem o Oracle. A fila usa Redis (`QUEUE_CONNECTION=redis`). `max_name_len` da conexão Oracle é 128.
