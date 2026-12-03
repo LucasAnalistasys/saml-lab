@@ -11,6 +11,7 @@ services:
       - simplesamlphp-data:/var/www/simplesamlphp
       - ./simplesamlphp-config/config.php:/var/www/simplesamlphp/config/config.php:ro
       - ./simplesamlphp-config/authsources.php:/var/www/simplesamlphp/config/authsources.php:ro
+      - ./simplesamlphp-config/metadata:/var/www/simplesamlphp/metadata
     depends_on:
       - redis
     networks:

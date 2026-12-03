@@ -4,12 +4,20 @@
  * Fontes de autenticação do laboratório.
  *
  * A área administrativa exige a fonte "admin". core:AdminPassword confere
- * a senha com auth.adminpassword em config.php. O exemplo default-sp do
- * arquivo .dist usa um entityID fictício e fica de fora até existir um SP real.
+ * a senha com auth.adminpassword em config.php.
+ *
+ * mock-sp é o Service Provider do laboratório. O entityID do IdP é o do
+ * MockSAML publicado em http://localhost:4000/api/saml/metadata.
  */
 
 $config = [
     'admin' => [
         'core:AdminPassword',
+    ],
+
+    'mock-sp' => [
+        'saml:SP',
+        'entityID' => 'http://localhost:8088/simplesaml/module.php/saml/sp/metadata.php/mock-sp',
+        'idp' => 'https://saml.example.com/entityid',
     ],
 ];

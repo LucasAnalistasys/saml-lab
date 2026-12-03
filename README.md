@@ -69,3 +69,18 @@ O metadata real, conferido em `http://localhost:4000/api/saml/metadata`, declara
 - nenhum SingleLogoutService
 
 De dentro da rede Docker o mesmo serviço atende em `http://mocksaml:4000`. Essa URL interna não entra no metadata.
+
+## SimpleSAMLphp como SP
+
+O diretório `simplesamlphp-config/metadata` é montado sobre `/var/www/simplesamlphp/metadata` no container PHP. O restante do volume nomeado permanece. Depois que o MockSAML estiver no ar, atualize o certificado público do IdP:
+
+```bash
+./scripts/sync-mocksaml-metadata.sh
+```
+
+A fonte `mock-sp` em `authsources.php` aponta para o entityID `https://saml.example.com/entityid`. O AuthnRequest não é assinado. O teste fica em Administração → Test → `mock-sp`.
+
+- ACS: `http://localhost:8088/simplesaml/module.php/saml/sp/saml2-acs.php/mock-sp`
+- Audience: `http://localhost:8088/simplesaml/module.php/saml/sp/metadata.php/mock-sp`
+
+O login do MockSAML pede usuário e domínio, sem senha real. O campo de senha não tem `name` e não é enviado. Com `ALLOWED_EMAIL_DOMAINS=*`, qualquer domínio funciona. Os atributos devolvidos, conferidos no teste do SP, são `id` (SHA-256 do e-mail), `email`, `firstName` e `lastName`. O NameID usa `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress`.
