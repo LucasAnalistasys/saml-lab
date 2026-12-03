@@ -1,0 +1,37 @@
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: saml-lab-php
+    working_dir: /var/www/html
+    volumes:
+      - ./app:/var/www/html
+    depends_on:
+      - redis
+    networks:
+      - saml-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: saml-lab-nginx
+    ports:
+      - "8088:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - saml-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: saml-lab-redis
+    networks:
+      - saml-network
+
+networks:
+  saml-network:
+    driver: bridge
