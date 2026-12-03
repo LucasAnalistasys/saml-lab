@@ -18,7 +18,7 @@ function bridge_fail(int $status, string $message): never
 function bridge_public_url(): string
 {
     $url = getenv('BRIDGE_PUBLIC_URL');
-    if (! is_string($url) || preg_match('#\Ahttp://localhost:8088\z#', $url) !== 1) {
+    if (! is_string($url) || preg_match('#\Ahttp://localhost:[0-9]{2,5}\z#', $url) !== 1) {
         bridge_fail(500, 'BRIDGE_PUBLIC_URL invalida');
     }
 

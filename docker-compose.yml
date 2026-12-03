@@ -7,7 +7,7 @@ services:
       args:
         WWW_UID: ${WWW_UID:-1000}
         WWW_GID: ${WWW_GID:-1000}
-    container_name: saml-lab-php
+    container_name: ${COMPOSE_PROJECT_NAME:-saml-lab}-php
     working_dir: /var/www/html
     environment:
       REDIS_HOST: redis
@@ -15,7 +15,7 @@ services:
       REDIS_DB: "0"
       REDIS_PREFIX: laravel-database-
       SAML_BRIDGE_REDIS_PREFIX: laravel-database-
-      BRIDGE_PUBLIC_URL: http://localhost:8088
+      BRIDGE_PUBLIC_URL: http://localhost:${HTTP_PORT:-8088}
     volumes:
       - ./app:/var/www/html
       - ./sp-bridge/public:/var/www/sp-bridge:ro
@@ -30,9 +30,9 @@ services:
 
   nginx:
     image: nginx:alpine
-    container_name: saml-lab-nginx
+    container_name: ${COMPOSE_PROJECT_NAME:-saml-lab}-nginx
     ports:
-      - "8088:80"
+      - "${HTTP_PORT:-8088}:80"
     volumes:
       - ./app:/var/www/html
       - ./sp-bridge/public:/var/www/sp-bridge:ro
@@ -47,19 +47,19 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: saml-lab-redis
+    container_name: ${COMPOSE_PROJECT_NAME:-saml-lab}-redis
     networks:
       - saml-network
 
   mocksaml:
     image: boxyhq/mock-saml:1.5.0
-    container_name: saml-lab-mocksaml
+    container_name: ${COMPOSE_PROJECT_NAME:-saml-lab}-mocksaml
     ports:
-      - "4000:4000"
+      - "${MOCKSAML_PORT:-4000}:4000"
     env_file:
       - .mocksaml.env
     environment:
-      APP_URL: http://localhost:4000
+      APP_URL: http://localhost:${MOCKSAML_PORT:-4000}
       ENTITY_ID: https://saml.example.com/entityid
       ALLOWED_EMAIL_DOMAINS: "*"
     networks:
