@@ -97,8 +97,14 @@ A fonte `mock-sp` em `authsources.php` aponta para o entityID `https://saml.exam
 
 O login do MockSAML pede usuário e domínio, sem senha real. O campo de senha não tem `name` e não é enviado. Com `ALLOWED_EMAIL_DOMAINS=*`, qualquer domínio funciona. Os atributos devolvidos, conferidos no teste do SP, são `id` (SHA-256 do e-mail), `email`, `firstName` e `lastName`. O NameID usa `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress`.
 
-## Laravel
+## Bridge do SP
 
-`GET /saml/login` usa `SimpleSAML\Auth\Simple('mock-sp')`. Sem sessão do SP, `requireAuth` devolve o navegador ao fluxo SAML e, no retorno, grava o usuário pelo e-mail e abre a sessão do Laravel. `GET /saml/logout` encerra a sessão do Laravel e chama o logout do SP, com retorno para `/`. `GET /saml/me` devolve o usuário autenticado em JSON.
+O Laravel não carrega o autoload do SimpleSAMLphp. `sp-bridge/public` é montado em `/var/www/sp-bridge` e publicado em `/sp-bridge/`. Só `login.php` e `logout.php` executam PHP.
 
-Há duas sessões independentes no mesmo host `localhost:8088`. O SimpleSAMLphp usa o cookie `SimpleSAML` e a sessão nativa do PHP. O Laravel usa o cookie de sessão dele e grava os dados no Redis. Os cookies coexistem. O MockSAML não publica `SingleLogoutService`, então o logout do SP limpa a sessão local do SimpleSAMLphp e não encerra uma sessão no IdP.
+`login.php` exige `state` com 32 a 64 caracteres alfanuméricos. Sem sessão do SP, redireciona ao MockSAML e volta para `http://localhost:8088/sp-bridge/login.php?state=<state>`. Essa URL é montada no servidor a partir de `BRIDGE_PUBLIC_URL`. Depois grava no Redis, por 60 segundos, `{state, attributes, iat}` e redireciona para `/saml/callback?code=<code>`.
+
+A chave lógica é `saml_bridge:<code>`. O phpredis do bridge e o Laravel usam o mesmo prefixo `laravel-database-` e o database `0`, então a chave física é `laravel-database-saml_bridge:<code>`. `REDIS_PREFIX` está no `.env` e no ambiente do container PHP.
+
+`logout.php` chama o logout do SP com retorno `http://localhost:8088/`. O metadata do MockSAML 1.5.0 não tem `SingleLogoutService`, então esse logout encerra a sessão local do SimpleSAMLphp e não a sessão do IdP.
+
+Há duas sessões independentes no mesmo host `localhost:8088`. O SimpleSAMLphp usa o cookie `SimpleSAML`. O Laravel usa o cookie de sessão dele, gravado no Redis.

@@ -9,8 +9,15 @@ services:
         WWW_GID: ${WWW_GID:-1000}
     container_name: saml-lab-php
     working_dir: /var/www/html
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      REDIS_PREFIX: laravel-database-
+      BRIDGE_PUBLIC_URL: http://localhost:8088
     volumes:
       - ./app:/var/www/html
+      - ./sp-bridge/public:/var/www/sp-bridge:ro
       - simplesamlphp-data:/var/www/simplesamlphp
       - ./simplesamlphp-config:/var/www/simplesamlphp/config:ro
       - ./simplesamlphp-config/metadata:/var/www/simplesamlphp/metadata
@@ -27,6 +34,7 @@ services:
       - "8088:80"
     volumes:
       - ./app:/var/www/html
+      - ./sp-bridge/public:/var/www/sp-bridge:ro
       - simplesamlphp-data:/var/www/simplesamlphp:ro
       - ./docker/nginx:/etc/nginx/conf.d:ro
     depends_on:

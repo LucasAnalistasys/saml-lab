@@ -66,4 +66,6 @@ RUN groupmod -o -g ${WWW_GID} www-data \
     && usermod -o -u ${WWW_UID} -g ${WWW_GID} www-data \
     && chown www-data:www-data /var/cache/simplesamlphp
 
+COPY docker/php/zz-clear-env.conf /usr/local/etc/php-fpm.d/zz-clear-env.conf
+
 WORKDIR /var/www/html
