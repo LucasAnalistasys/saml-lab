@@ -108,3 +108,9 @@ A chave lógica é `saml_bridge:<code>`. O phpredis do bridge e o Laravel usam o
 `logout.php` chama o logout do SP com retorno `http://localhost:8088/`. O metadata do MockSAML 1.5.0 não tem `SingleLogoutService`, então esse logout encerra a sessão local do SimpleSAMLphp e não a sessão do IdP.
 
 Há duas sessões independentes no mesmo host `localhost:8088`. O SimpleSAMLphp usa o cookie `SimpleSAML`. O Laravel usa o cookie de sessão dele, gravado no Redis.
+
+## Laravel
+
+`GET /saml/login` gera um `state`, guarda em `saml_state` e redireciona para `/sp-bridge/login.php`. `GET /saml/callback` lê e apaga o código no Redis com `GETDEL`. Responde 403 se o código não existe, expirou, já foi usado, ou se o `state` não é o da sessão. Com o código válido, cria o usuário pelo e-mail (`firstName` e `lastName` formam o nome) e abre a sessão do Laravel. `GET /saml/logout` encerra essa sessão e segue para `/sp-bridge/logout.php`. `GET /saml/me` devolve o usuário autenticado em JSON.
+
+O usuário de demonstração do MockSAML é `laravel` no domínio `lab.local`, portanto `laravel@lab.local`.
