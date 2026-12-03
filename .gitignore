@@ -31,3 +31,6 @@ Thumbs.db
 
 # Docker local overrides
 docker-compose.override.yml
+
+# Oracle Instant Client
+/docker/oracle/
