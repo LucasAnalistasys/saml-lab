@@ -1,0 +1,33 @@
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# PHP / Composer
+/vendor/
+
+# Laravel
+/app/bootstrap/cache/*
+/app/storage/*.key
+/app/storage/logs/*
+/app/storage/framework/cache/*
+/app/storage/framework/sessions/*
+/app/storage/framework/views/*
+
+# Node
+/node_modules/
+/app/node_modules/
+/app/public/build/
+
+# IDE
+.idea/
+.vscode/
+.cursor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker local overrides
+docker-compose.override.yml
