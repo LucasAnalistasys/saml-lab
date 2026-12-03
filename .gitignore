@@ -41,3 +41,6 @@ docker-compose.override.yml
 # SimpleSAMLphp local configuration
 /simplesamlphp-config/config.php
 /simplesamlphp-config/authsources.php
+
+# Chaves do IdP de teste. O script scripts/generate-mocksaml-env.sh recria o arquivo.
+/.mocksaml.env

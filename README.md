@@ -37,7 +37,11 @@ docker compose run --rm php php /var/www/simplesamlphp/bin/pwgen.php
 
 Cole o hash no lugar de `REPLACE_WITH_ARGON2ID_HASH`.
 
-Gere a chave do Laravel e suba os serviços:
+Gere as chaves do MockSAML e a chave do Laravel, e suba os serviços:
+
+```bash
+./scripts/generate-mocksaml-env.sh
+```
 
 ```bash
 docker compose run --rm php php artisan key:generate
@@ -45,3 +49,23 @@ docker compose up -d
 ```
 
 A aplicação responde em `http://localhost:8088`. A instalação do SimpleSAMLphp responde em `http://localhost:8088/simplesaml/`.
+
+## MockSAML
+
+O IdP de teste é a imagem `boxyhq/mock-saml:1.5.0`, publicada em `http://localhost:4000`. Antes do `up`, gere o par de chaves local, que não entra no Git:
+
+```bash
+./scripts/generate-mocksaml-env.sh
+```
+
+O script é idempotente. As variáveis publicadas pelo Compose são `APP_URL=http://localhost:4000`, `ENTITY_ID=https://saml.example.com/entityid` e `ALLOWED_EMAIL_DOMAINS=*`. Qualquer domínio de e-mail é aceito.
+
+O metadata real, conferido em `http://localhost:4000/api/saml/metadata`, declara:
+
+- entityID: `https://saml.example.com/entityid`
+- SingleSignOnService (Redirect e POST): `http://localhost:4000/api/saml/sso`
+- `WantAuthnRequestsSigned=false`
+- um certificado X.509
+- nenhum SingleLogoutService
+
+De dentro da rede Docker o mesmo serviço atende em `http://mocksaml:4000`. Essa URL interna não entra no metadata.

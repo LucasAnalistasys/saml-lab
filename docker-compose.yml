@@ -37,6 +37,20 @@ services:
     networks:
       - saml-network
 
+  mocksaml:
+    image: boxyhq/mock-saml:1.5.0
+    container_name: saml-lab-mocksaml
+    ports:
+      - "4000:4000"
+    env_file:
+      - .mocksaml.env
+    environment:
+      APP_URL: http://localhost:4000
+      ENTITY_ID: https://saml.example.com/entityid
+      ALLOWED_EMAIL_DOMAINS: "*"
+    networks:
+      - saml-network
+
 volumes:
   simplesamlphp-data:
 
