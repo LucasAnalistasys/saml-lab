@@ -29,13 +29,17 @@ class InfrastructureTest extends TestCase
             $context,
         );
 
+        $metadata = [];
+        require '/var/www/simplesamlphp/metadata/saml20-idp-remote.php';
+        $sso = $metadata['https://saml.example.com/entityid']['SingleSignOnService'][0]['Location'];
+
         $headers = $http_response_header ?? [];
         $this->assertNotFalse($body);
         $this->assertTrue(
             collect($headers)->contains(fn (string $header): bool => str_starts_with($header, 'HTTP/') && str_contains($header, ' 303 ')),
         );
         $this->assertTrue(
-            collect($headers)->contains(fn (string $header): bool => str_starts_with($header, 'Location: http://localhost:4000/api/saml/sso')),
+            collect($headers)->contains(fn (string $header): bool => str_starts_with($header, 'Location: '.$sso)),
         );
         $this->assertTrue(
             collect($headers)->contains(fn (string $header): bool => str_starts_with($header, 'Set-Cookie: SimpleSAML=')),
