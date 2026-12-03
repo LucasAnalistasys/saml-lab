@@ -12,6 +12,7 @@ services:
       - redis
     networks:
       - saml-network
+      - pzmweb_default
 
   nginx:
     image: nginx:alpine
@@ -35,3 +36,6 @@ services:
 networks:
   saml-network:
     driver: bridge
+
+  pzmweb_default:
+    external: true
