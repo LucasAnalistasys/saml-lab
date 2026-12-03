@@ -50,6 +50,18 @@ docker compose up -d
 
 A aplicação responde em `http://localhost:8088`. A instalação do SimpleSAMLphp responde em `http://localhost:8088/simplesaml/`.
 
+O PHP-FPM roda como `www-data` com o UID e o GID de quem fez o build (padrão `1000`). `storage/`, `bootstrap/cache/` e `database/` (incluindo `database.sqlite`) ficam graváveis porque pertencem a esse usuário. Se o UID local for outro:
+
+```bash
+WWW_UID=$(id -u) WWW_GID=$(id -g) docker compose build php
+```
+
+A configuração do SimpleSAMLphp é montada pelo diretório `simplesamlphp-config`, não por arquivo solto. `docker compose restart php` falha no Docker Desktop quando um bind mount de arquivo único fica obsoleto (o inode do arquivo foi trocado). Nesse caso recrie o container, sem apagar volumes:
+
+```bash
+docker compose up -d --force-recreate php
+```
+
 ## MockSAML
 
 O IdP de teste é a imagem `boxyhq/mock-saml:1.5.0`, publicada em `http://localhost:4000`. Antes do `up`, gere o par de chaves local, que não entra no Git:
@@ -84,3 +96,9 @@ A fonte `mock-sp` em `authsources.php` aponta para o entityID `https://saml.exam
 - Audience: `http://localhost:8088/simplesaml/module.php/saml/sp/metadata.php/mock-sp`
 
 O login do MockSAML pede usuário e domínio, sem senha real. O campo de senha não tem `name` e não é enviado. Com `ALLOWED_EMAIL_DOMAINS=*`, qualquer domínio funciona. Os atributos devolvidos, conferidos no teste do SP, são `id` (SHA-256 do e-mail), `email`, `firstName` e `lastName`. O NameID usa `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress`.
+
+## Laravel
+
+`GET /saml/login` usa `SimpleSAML\Auth\Simple('mock-sp')`. Sem sessão do SP, `requireAuth` devolve o navegador ao fluxo SAML e, no retorno, grava o usuário pelo e-mail e abre a sessão do Laravel. `GET /saml/logout` encerra a sessão do Laravel e chama o logout do SP, com retorno para `/`. `GET /saml/me` devolve o usuário autenticado em JSON.
+
+Há duas sessões independentes no mesmo host `localhost:8088`. O SimpleSAMLphp usa o cookie `SimpleSAML` e a sessão nativa do PHP. O Laravel usa o cookie de sessão dele e grava os dados no Redis. Os cookies coexistem. O MockSAML não publica `SingleLogoutService`, então o logout do SP limpa a sessão local do SimpleSAMLphp e não encerra uma sessão no IdP.

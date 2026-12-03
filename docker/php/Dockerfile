@@ -58,4 +58,12 @@ RUN mkdir -p /var/cache/simplesamlphp \
     && chown www-data:www-data /var/cache/simplesamlphp \
     && chmod 0750 /var/cache/simplesamlphp
 
+# O código da aplicação chega por bind mount, com o dono do host.
+# www-data precisa ser esse UID/GID para gravar storage, cache e o SQLite.
+ARG WWW_UID=1000
+ARG WWW_GID=1000
+RUN groupmod -o -g ${WWW_GID} www-data \
+    && usermod -o -u ${WWW_UID} -g ${WWW_GID} www-data \
+    && chown www-data:www-data /var/cache/simplesamlphp
+
 WORKDIR /var/www/html
