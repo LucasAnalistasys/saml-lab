@@ -1,11 +1,12 @@
 
 FROM php:8.4-fpm
 
-# Dependências do sistema operacional
+# OS dependencies
 RUN apt-get update && apt-get install -y \
     git \
     curl \
     unzip \
+    tar \
     libzip-dev \
     libicu-dev \
     libxml2-dev \
@@ -20,7 +21,7 @@ RUN apt-get update && apt-get install -y \
     xml \
     && rm -rf /var/lib/apt/lists/*
 
-# Instalação do Oracle Instant Client 23.26
+# Oracle Instant Client 23.26
 COPY docker/oracle/instantclient-basic-linux.x64-23.26.3.0.0.zip /tmp/oracle/
 COPY docker/oracle/instantclient-sdk-linux.x64-23.26.3.0.0.zip /tmp/oracle/
 
@@ -32,16 +33,29 @@ RUN mkdir -p /opt/oracle \
     && ldconfig \
     && rm -rf /tmp/oracle
 
-# Extensão PHP OCI8 para comunicação com Oracle
+# OCI8
 RUN printf "instantclient,/usr/local/instantclient\n" | pecl install oci8 \
     && docker-php-ext-enable oci8
 
-# Extensão PHP para comunicação com Redis
+# PHP Redis extension
 RUN pecl install redis \
     && docker-php-ext-enable redis
 
-# Instalação do Composer
+# Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Diretório de trabalho
+# SimpleSAMLphp 2.4.13
+COPY simplesamlphp-2.4.13-full.tar.gz /tmp/
+
+RUN mkdir -p /var/www/simplesamlphp \
+    && tar -xzf /tmp/simplesamlphp-2.4.13-full.tar.gz \
+        --strip-components=1 \
+        -C /var/www/simplesamlphp \
+    && rm /tmp/simplesamlphp-2.4.13-full.tar.gz
+
+# SimpleSAMLphp cache
+RUN mkdir -p /var/cache/simplesamlphp \
+    && chown www-data:www-data /var/cache/simplesamlphp \
+    && chmod 0750 /var/cache/simplesamlphp
+
 WORKDIR /var/www/html

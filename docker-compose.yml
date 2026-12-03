@@ -8,6 +8,9 @@ services:
     working_dir: /var/www/html
     volumes:
       - ./app:/var/www/html
+      - simplesamlphp-data:/var/www/simplesamlphp
+      - ./simplesamlphp-config/config.php:/var/www/simplesamlphp/config/config.php:ro
+      - ./simplesamlphp-config/authsources.php:/var/www/simplesamlphp/config/authsources.php:ro
     depends_on:
       - redis
     networks:
@@ -21,6 +24,7 @@ services:
       - "8088:80"
     volumes:
       - ./app:/var/www/html
+      - simplesamlphp-data:/var/www/simplesamlphp:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - php
@@ -32,6 +36,9 @@ services:
     container_name: saml-lab-redis
     networks:
       - saml-network
+
+volumes:
+  simplesamlphp-data:
 
 networks:
   saml-network:

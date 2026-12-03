@@ -34,3 +34,10 @@ docker-compose.override.yml
 
 # Oracle Instant Client
 /docker/oracle/
+
+# SimpleSAMLphp extracted installation
+/simplesamlphp/
+
+# SimpleSAMLphp local configuration
+/simplesamlphp-config/config.php
+/simplesamlphp-config/authsources.php

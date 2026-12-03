@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * Fontes de autenticação do laboratório.
+ *
+ * A área administrativa exige a fonte "admin". core:AdminPassword confere
+ * a senha com auth.adminpassword em config.php. O exemplo default-sp do
+ * arquivo .dist usa um entityID fictício e fica de fora até existir um SP real.
+ */
+
+$config = [
+    'admin' => [
+        'core:AdminPassword',
+    ],
+];
