@@ -116,3 +116,12 @@ Há duas sessões independentes no mesmo host `localhost:8088`. O SimpleSAMLphp 
 O usuário de demonstração do MockSAML é `laravel` no domínio `lab.local`, portanto `laravel@lab.local`.
 
 `DB_CONNECTION` continua `sqlite`. O model `User` usa a conexão `oracle` (tabela `SAML_LAB.USERS`, `ID` identity). Durante o PHPUnit, `getConnectionName()` volta para a conexão padrão, em memória, para os testes de feature não alcançarem o Oracle. A fila usa Redis (`QUEUE_CONNECTION=redis`). `max_name_len` da conexão Oracle é 128.
+
+Os testes de feature não falam com o bridge. O grupo `integration` só roda com a stack no ar e fica de fora do `php artisan test`:
+
+```bash
+docker compose exec php php artisan test
+docker compose exec php php artisan test --group=integration
+```
+
+O teste do bridge chama `http://saml-lab-nginx`. O nome `nginx` também existe na rede externa `pzmweb_default` e não é este laboratório.
