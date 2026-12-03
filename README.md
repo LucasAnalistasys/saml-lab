@@ -105,6 +105,7 @@ PY
 ```bash
 ./scripts/generate-mocksaml-env.sh
 touch app/database/database.sqlite
+docker compose -p "$COMPOSE_PROJECT_NAME" run --rm -T php composer install --no-interaction --prefer-dist
 docker compose -p "$COMPOSE_PROJECT_NAME" run --rm -T php php artisan key:generate
 docker compose -p "$COMPOSE_PROJECT_NAME" up -d
 ```
