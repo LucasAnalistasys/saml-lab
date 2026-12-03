@@ -103,7 +103,7 @@ O Laravel não carrega o autoload do SimpleSAMLphp. `sp-bridge/public` é montad
 
 `login.php` exige `state` com 32 a 64 caracteres alfanuméricos. Sem sessão do SP, redireciona ao MockSAML e volta para `http://localhost:8088/sp-bridge/login.php?state=<state>`. Essa URL é montada no servidor a partir de `BRIDGE_PUBLIC_URL`. Depois grava no Redis, por 60 segundos, `{state, attributes, iat}` e redireciona para `/saml/callback?code=<code>`.
 
-A chave lógica é `saml_bridge:<code>`. O phpredis do bridge e o Laravel usam o mesmo prefixo `laravel-database-` e o database `0`, então a chave física é `laravel-database-saml_bridge:<code>`. `REDIS_PREFIX` está no `.env` e no ambiente do container PHP.
+A chave física é `SAML_BRIDGE_REDIS_PREFIX` + `saml_bridge:<code>`. O valor deste laboratório é `laravel-database-`, no database `0`. O bridge grava a chave inteira, sem `OPT_PREFIX`. O Laravel abre um phpredis próprio pelo mesmo motivo: o cliente do framework aplicaria `REDIS_PREFIX` por cima. Sem `SAML_BRIDGE_REDIS_PREFIX`, o bridge responde 500 e o Laravel lança `SAML_BRIDGE_REDIS_PREFIX ausente`. `REDIS_PREFIX` e `APP_NAME` não entram nessa chave.
 
 `logout.php` chama o logout do SP com retorno `http://localhost:8088/`. O metadata do MockSAML 1.5.0 não tem `SingleLogoutService`, então esse logout encerra a sessão local do SimpleSAMLphp e não a sessão do IdP.
 

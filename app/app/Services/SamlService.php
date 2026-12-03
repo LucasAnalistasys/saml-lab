@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class SamlService
 {
@@ -36,7 +36,7 @@ class SamlService
             return null;
         }
 
-        $raw = Redis::connection()->command('getdel', ['saml_bridge:'.$code]);
+        $raw = $this->take($code);
         if (! is_string($raw) || $raw === '') {
             return null;
         }
@@ -52,5 +52,34 @@ class SamlService
 
         /** @var array{state: string, attributes: array<string, list<string>>, iat: int} $payload */
         return $payload;
+    }
+
+    /**
+     * phpredis próprio, sem OPT_PREFIX. O prefixo do Laravel não entra na chave.
+     */
+    private function take(string $code): mixed
+    {
+        $prefix = config('saml.bridge_redis_prefix');
+        if (! is_string($prefix) || $prefix === '') {
+            throw new RuntimeException('SAML_BRIDGE_REDIS_PREFIX ausente.');
+        }
+
+        $redis = new \Redis();
+        $redis->connect(
+            (string) config('database.redis.default.host'),
+            (int) config('database.redis.default.port'),
+            1.5,
+        );
+        $password = config('database.redis.default.password');
+        if (is_string($password) && $password !== '' && $password !== 'null') {
+            $redis->auth($password);
+        }
+        $redis->select((int) config('database.redis.default.database'));
+
+        try {
+            return $redis->getDel($prefix.'saml_bridge:'.$code);
+        } finally {
+            $redis->close();
+        }
     }
 }

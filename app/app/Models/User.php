@@ -19,13 +19,22 @@ class User extends Authenticatable
 
     protected $connection = 'oracle';
 
+    private bool $connectionExplicit = false;
+
     public function getConnectionName(): ?string
     {
-        if (app()->runningUnitTests()) {
+        if (app()->runningUnitTests() && ! $this->connectionExplicit) {
             return null;
         }
 
         return $this->connection;
+    }
+
+    public function setConnection($name)
+    {
+        $this->connectionExplicit = true;
+
+        return parent::setConnection($name);
     }
 
     /**

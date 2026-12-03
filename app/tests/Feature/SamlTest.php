@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\SamlService;
+use RuntimeException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -95,6 +96,16 @@ class SamlTest extends TestCase
         $response->assertForbidden();
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'laravel@lab.local']);
+    }
+
+    public function test_pull_rejects_a_missing_bridge_prefix(): void
+    {
+        config(['saml.bridge_redis_prefix' => null]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('SAML_BRIDGE_REDIS_PREFIX ausente.');
+
+        app(SamlService::class)->pull(str_repeat('a', 64));
     }
 
     public function test_logout_ends_the_session(): void

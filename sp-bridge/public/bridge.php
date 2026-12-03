@@ -25,19 +25,31 @@ function bridge_public_url(): string
     return $url;
 }
 
+function bridge_redis_prefix(): string
+{
+    $prefix = getenv('SAML_BRIDGE_REDIS_PREFIX');
+    if (! is_string($prefix) || $prefix === '') {
+        bridge_fail(500, 'SAML_BRIDGE_REDIS_PREFIX ausente');
+    }
+
+    return $prefix;
+}
+
 function bridge_redis(): Redis
 {
     if (! class_exists(Redis::class)) {
         bridge_fail(500, 'extensao phpredis ausente');
     }
 
-    $prefix = getenv('REDIS_PREFIX');
+    $prefix = getenv('SAML_BRIDGE_REDIS_PREFIX');
     $host = getenv('REDIS_HOST');
     $port = getenv('REDIS_PORT');
     $database = getenv('REDIS_DB');
+    if (! is_string($prefix) || $prefix === '') {
+        bridge_fail(500, 'SAML_BRIDGE_REDIS_PREFIX ausente');
+    }
     if (
-        ! is_string($prefix) || $prefix === ''
-        || ! is_string($host) || $host === ''
+        ! is_string($host) || $host === ''
         || ! is_string($port) || preg_match('/\A[0-9]+\z/', $port) !== 1
         || ! is_string($database) || preg_match('/\A[0-9]+\z/', $database) !== 1
     ) {
@@ -48,7 +60,6 @@ function bridge_redis(): Redis
         $redis = new Redis();
         $redis->connect($host, (int) $port, 1.5);
         $redis->select((int) $database);
-        $redis->setOption(Redis::OPT_PREFIX, $prefix);
     } catch (Throwable $exception) {
         bridge_fail(500, 'redis: '.$exception->getMessage());
     }
@@ -62,7 +73,7 @@ function bridge_redis(): Redis
 function bridge_store(string $code, array $payload): void
 {
     $stored = bridge_redis()->set(
-        BRIDGE_KEY_PREFIX.$code,
+        bridge_redis_prefix().BRIDGE_KEY_PREFIX.$code,
         json_encode($payload, JSON_THROW_ON_ERROR),
         ['ex' => BRIDGE_CODE_TTL_SECONDS],
     );
