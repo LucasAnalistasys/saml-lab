@@ -13,6 +13,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::connection('oracle')->hasTable('SAML_LAB_TESTS')) {
+            return;
+        }
+
         Schema::connection('oracle')->create('SAML_LAB_TESTS', function (Blueprint $table): void {
             $table->id();
             $table->string('name', 100);
