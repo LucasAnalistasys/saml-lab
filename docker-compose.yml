@@ -15,6 +15,9 @@ services:
       REDIS_DB: "0"
       REDIS_PREFIX: laravel-database-
       SAML_BRIDGE_REDIS_PREFIX: laravel-database-
+      SAML_REDEEM_CLIENT: ${SAML_REDEEM_CLIENT:-pzm}
+      SAML_AUTHSOURCE: ${SAML_AUTHSOURCE:-mock-sp}
+      PZM_SAML_CALLBACK_URL: ${PZM_SAML_CALLBACK_URL:-http://localhost:9090/grupopzm/saml/callback}
       BRIDGE_PUBLIC_URL: http://localhost:${HTTP_PORT:-8088}
     volumes:
       - ./app:/var/www/html
