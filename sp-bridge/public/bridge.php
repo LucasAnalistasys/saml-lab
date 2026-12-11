@@ -15,6 +15,52 @@ function bridge_fail(int $status, string $message): never
     exit;
 }
 
+function bridge_state_valid(string $state): bool
+{
+    return preg_match('/\A[A-Za-z0-9]{32,64}\z/', $state) === 1;
+}
+
+function bridge_authsource(): string
+{
+    $source = getenv('SAML_AUTHSOURCE');
+    if (! is_string($source) || $source === '') {
+        return 'mock-sp';
+    }
+    if ($source !== 'mock-sp') {
+        bridge_fail(500, 'authsource indisponivel');
+    }
+
+    return 'mock-sp';
+}
+
+function bridge_client(): string
+{
+    $client = getenv('SAML_REDEEM_CLIENT');
+    if (! is_string($client) || preg_match('/\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z/', $client) !== 1) {
+        bridge_fail(500, 'cliente indisponivel');
+    }
+
+    return $client;
+}
+
+function bridge_pzm_callback(): string
+{
+    $url = getenv('PZM_SAML_CALLBACK_URL');
+    if (
+        ! is_string($url)
+        || preg_match('#\Ahttps?://[A-Za-z0-9.-]+(?::[0-9]{2,5})?/[A-Za-z0-9._~/-]*\z#', $url) !== 1
+    ) {
+        bridge_fail(500, 'callback indisponivel');
+    }
+
+    return $url;
+}
+
+function bridge_pzm_location(string $code): string
+{
+    return bridge_pzm_callback().'?code='.$code;
+}
+
 function bridge_public_url(): string
 {
     $url = getenv('BRIDGE_PUBLIC_URL');
@@ -61,14 +107,14 @@ function bridge_redis(): Redis
         $redis->connect($host, (int) $port, 1.5);
         $redis->select((int) $database);
     } catch (Throwable $exception) {
-        bridge_fail(500, 'redis: '.$exception->getMessage());
+        bridge_fail(500, 'redis indisponivel');
     }
 
     return $redis;
 }
 
 /**
- * @param  array{state: string, attributes: array<string, mixed>, iat: int}  $payload
+ * @param  array{state: string, attributes: array<string, mixed>, iat: int, client?: string}  $payload
  */
 function bridge_store(string $code, array $payload): void
 {
