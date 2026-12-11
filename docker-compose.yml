@@ -1,6 +1,6 @@
 
 services:
-  php:
+  saml-lab-php:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
@@ -25,10 +25,12 @@ services:
     depends_on:
       - redis
     networks:
-      - saml-network
-      - pzmweb_default
+      saml-network:
+        aliases:
+          - php
+      pzmweb_default:
 
-  nginx:
+  saml-lab-nginx:
     image: nginx:alpine
     container_name: ${COMPOSE_PROJECT_NAME:-saml-lab}-nginx
     ports:
@@ -39,11 +41,10 @@ services:
       - simplesamlphp-data:/var/www/simplesamlphp:ro
       - ./docker/nginx:/etc/nginx/conf.d:ro
     depends_on:
-      - php
+      - saml-lab-php
     networks:
-      saml-network:
-        aliases:
-          - saml-lab-nginx
+      - saml-network
+      - pzmweb_default
 
   redis:
     image: redis:7-alpine
