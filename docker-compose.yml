@@ -56,7 +56,10 @@ services:
       - saml-network
 
   mocksaml:
-    image: boxyhq/mock-saml:1.5.0
+    build:
+      context: ./mocksaml
+      dockerfile: Dockerfile
+    image: saml-lab-mocksaml:1.5.0-profiles
     container_name: ${COMPOSE_PROJECT_NAME:-saml-lab}-mocksaml
     ports:
       - "${MOCKSAML_PORT:-4000}:4000"
@@ -66,6 +69,9 @@ services:
       APP_URL: http://localhost:${MOCKSAML_PORT:-4000}
       ENTITY_ID: https://saml.example.com/entityid
       ALLOWED_EMAIL_DOMAINS: "*"
+      SAML_PROFILES_PATH: /etc/mocksaml/profiles.json
+    volumes:
+      - ./docker/mocksaml:/etc/mocksaml:ro
     networks:
       - saml-network
 

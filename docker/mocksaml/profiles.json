@@ -1,0 +1,62 @@
+{
+  "simples@lab.local": {
+    "nameId": "simples@lab.local",
+    "attributes": {
+      "email": "simples@lab.local",
+      "firstName": "Simples",
+      "lastName": "Teste"
+    }
+  },
+  "grupos@lab.local": {
+    "nameId": "grupos@lab.local",
+    "attributes": {
+      "email": "grupos@lab.local",
+      "firstName": "Grupos",
+      "lastName": "Teste",
+      "groups": ["PZMAPP-9011", "PZMAPP-9061"]
+    }
+  },
+  "departamento@lab.local": {
+    "nameId": "departamento@lab.local",
+    "attributes": {
+      "email": "departamento@lab.local",
+      "firstName": "Departamento",
+      "lastName": "Teste",
+      "groups": ["PZMAPP-9081-12-2"]
+    }
+  },
+  "desconhecido@lab.local": {
+    "nameId": "desconhecido@lab.local",
+    "attributes": {
+      "email": "desconhecido@lab.local",
+      "firstName": "Desconhecido",
+      "lastName": "Teste",
+      "groups": ["PZMAPP-0000"]
+    }
+  },
+  "sem-email@lab.local": {
+    "nameId": "nameid-sem-email@lab.local",
+    "attributes": {
+      "firstName": "Sem",
+      "lastName": "Email"
+    }
+  },
+  "vazio@lab.local": {
+    "nameId": "vazio@lab.local",
+    "attributes": {
+      "email": "vazio@lab.local",
+      "firstName": "Vazio",
+      "lastName": "",
+      "groups": []
+    }
+  },
+  "uri@lab.local": {
+    "nameId": "uri@lab.local",
+    "attributes": {
+      "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress": "uri@lab.local",
+      "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname": "Uri",
+      "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname": "Teste",
+      "http://schemas.microsoft.com/ws/2008/06/identity/claims/groups": ["PZMAPP-9011"]
+    }
+  }
+}
