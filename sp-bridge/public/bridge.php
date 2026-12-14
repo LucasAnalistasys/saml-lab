@@ -71,6 +71,30 @@ function bridge_public_url(): string
     return $url;
 }
 
+/**
+ * Login do PZM para o qual o logout do SP pode voltar.
+ * A chave é o callback já configurado no servidor. Query string não entra aqui.
+ */
+function bridge_logout_return_for(string $callback): ?string
+{
+    $allowed = [
+        'http://localhost:9090/grupopzm/saml/callback' => 'http://localhost:9090/grupopzm/login.php',
+    ];
+
+    return $allowed[$callback] ?? null;
+}
+
+function bridge_logout_return(): string
+{
+    $callback = getenv('PZM_SAML_CALLBACK_URL');
+    $login = is_string($callback) ? bridge_logout_return_for($callback) : null;
+    if ($login === null) {
+        bridge_fail(500, 'retorno de logout indisponivel');
+    }
+
+    return $login;
+}
+
 function bridge_redis_prefix(): string
 {
     $prefix = getenv('SAML_BRIDGE_REDIS_PREFIX');
