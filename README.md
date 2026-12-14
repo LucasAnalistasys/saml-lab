@@ -139,7 +139,9 @@ O primeiro imprime `200`. O metadata contém `EntityDescriptor`, `SingleSignOnSe
 - SSO: `http://localhost:${MOCKSAML_PORT}/api/saml/sso`
 - Usuário de demonstração: `laravel` no domínio `lab.local`, e-mail `laravel@lab.local`. O campo de senha do MockSAML não é enviado.
 
-O teste do SP fica em Administração → Test → `mock-sp`. Os atributos são `id`, `email`, `firstName` e `lastName`.
+O teste do SP fica em Administração → Test → `mock-sp`. Sem perfil no catálogo, os atributos continuam `id`, `email`, `firstName` e `lastName`.
+
+O código do IdP está em `mocksaml/`, a partir da tag `v1.5.0`. O catálogo fica em `docker/mocksaml/profiles.json` e é montado em `/etc/mocksaml/profiles.json`. Editar esse JSON não pede rebuild. A imagem em execução só passa a lê-lo depois do build descrito em `IMPLEMENTACAO_CATALOGO_MOCKSAML.md`. Os nomes do arquivo são aliases de teste. No tenant `grupopzm` os parâmetros SAML do Oracle estão `NULL`.
 
 ## Como o fluxo funciona
 
